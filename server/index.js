@@ -618,6 +618,18 @@ const HOME_DESCRIPTION = 'Nuburn Designs brings together expressive clothing and
 
 app.get(['/shop', '/shop/', '/shop/index.html', '/index.html', '/product', '/product.html', '/checkout', '/checkout.html'], (req, res) => res.redirect(301, '/'));
 
+app.get(['/privacy', '/privacy.html'], (req, res) => renderPage(req, res, 'privacy', {
+  title: 'Privacy Policy | Nuburn Designs',
+  description: 'How Nuburn Designs collects, uses and protects the personal information you share when you contact us or place an order.',
+  structured: [breadcrumbLd(req, [['Home', '/'], ['Privacy Policy', '/privacy']])]
+}));
+
+app.get(['/terms', '/terms.html'], (req, res) => renderPage(req, res, 'terms', {
+  title: 'Terms of Service | Nuburn Designs',
+  description: 'The terms that apply to quotes, orders, imported clothing and use of the Nuburn Designs website.',
+  structured: [breadcrumbLd(req, [['Home', '/'], ['Terms of Service', '/terms']])]
+}));
+
 app.get(['/story', '/story.html'], (req, res) => renderPage(req, res, 'story', {
   title: 'Our Story | Nuburn Designs',
   description: 'Discover the mission, vision and values behind Nuburn Designs clothing and footwear.',
@@ -677,17 +689,21 @@ function renderShell(req, res, meta, content, status = 200) {
 }
 
 function renderNotFound(req, res) {
-  const content = '<section class="page-hero" aria-labelledby="nf-title"><img class="page-hero-img" src="/images/manufacturing-process.jpg" alt=""><div class="page-hero-inner section-wrap"><p class="eyebrow">Page not found</p><h1 id="nf-title">Lost the <em>Thread.</em></h1><p class="page-hero-lead">The page you were looking for has moved or no longer exists. Try the manufacturing services or browse the store.</p><div class="page-hero-actions"><a class="button ft-btn-light" href="/">Manufacturing</a><a class="ft-link-light" href="/shop">Shop the Collection <span aria-hidden="true">→</span></a></div></div></section>';
+  const links = Object.entries(MANUFACTURING_SERVICES).map(([slug, svc]) => `<a class="nf-card" href="/manufacturing/${slug}"><img src="${escapeAttr(svc.image)}" alt="" loading="lazy"><span>${escapeAttr(svc.title)}</span><b aria-hidden="true">→</b></a>`).join('');
+  const content = `<section class="page-hero page-hero--compact" aria-labelledby="nf-title"><img class="page-hero-img" src="/images/manufacturing-hero.jpg" alt=""><div class="page-hero-inner section-wrap"><p class="eyebrow">Error 404 · Page Not Found</p><h1 id="nf-title">Lost the <em>Thread.</em></h1><p class="page-hero-lead">The page you were looking for has moved or no longer exists. Here are some good places to pick it back up.</p><div class="page-hero-actions"><a class="button ft-btn-light" href="/">Back to Home</a><a class="ft-link-light" href="/#manufacturing-enquiry">Request a Quote <span aria-hidden="true">→</span></a></div></div></section><section class="nf-grid-wrap section-wrap" aria-labelledby="nf-services"><p class="eyebrow">Popular Pages</p><h2 id="nf-services">Find What You <em>Need.</em></h2><div class="nf-grid">${links}<a class="nf-card nf-card--plain" href="/story"><span>Our Story</span><b aria-hidden="true">→</b></a><a class="nf-card nf-card--plain" href="/#offices"><span>Our Offices</span><b aria-hidden="true">→</b></a></div></section>`;
   renderShell(req, res, { title: 'Page Not Found | Nuburn Designs', description: HOME_DESCRIPTION, noindex: true }, content, 404);
 }
 
 // The service template is only a shell for the routes below; don't serve it raw.
 app.get(['/manufacturing-service', '/manufacturing-service.html'], (req, res) => res.redirect(301, '/'));
 
+// Bottom rail on service heroes: every service, with the current one marked.
+const serviceRail = (current) => `<nav class="home-rail" aria-label="Our services"><p>Our Services</p>${Object.entries(MANUFACTURING_SERVICES).map(([slug, svc]) => `<a href="/manufacturing/${slug}"${slug === current ? ' aria-current="page"' : ''}>${escapeAttr(svc.title)}</a>`).join('')}</nav>`;
+
 app.get('/manufacturing/:serviceSlug', (req, res) => {
   const service = MANUFACTURING_SERVICES[req.params.serviceSlug];
   if (!service) return renderNotFound(req, res);
-  const content = `<section class="page-hero page-hero--tall" aria-labelledby="service-title"><img class="page-hero-img" src="${escapeAttr(service.image)}" alt="" fetchpriority="high"><div class="page-hero-inner section-wrap"><nav class="page-hero-crumbs" aria-label="Breadcrumb"><a href="/">Manufacturing</a><span aria-hidden="true">/</span><span>${escapeAttr(service.title)}</span></nav><p class="eyebrow">${escapeAttr(service.label)}</p><h1 id="service-title">${escapeAttr(service.title)}.</h1><p class="page-hero-lead">${escapeAttr(service.summary)}</p><div class="page-hero-actions"><a class="button ft-btn-light" href="/#manufacturing-enquiry">Discuss an Order</a></div><p class="page-hero-note">Illustrative imagery</p></div></section><section class="manufacturing-service-intro section-wrap"><p class="eyebrow">About this service</p><p>${escapeAttr(service.description)}</p></section><section class="manufacturing-detail-products section-wrap"><div><p class="eyebrow">MADE FOR YOUR NEEDS</p><h2>Explore the <em>Range.</em></h2><p>Discuss sizes, quantities and a tailored solution with our team.</p></div><ul class="${service.rangeImages ? 'range-image-grid' : ''}">${service.products.map((item, i) => `<li>${service.rangeImages ? `<img src="/images/imported-${escapeAttr(service.rangeImages[i])}.jpg" alt="${escapeAttr(item)}" loading="lazy"><span>${escapeAttr(item)}</span>` : escapeAttr(item)}</li>`).join('')}</ul></section><div class="story-page-cta section-wrap"><p>See All Manufacturing Services.</p><a class="button manufacturing-button" href="/">Back to Manufacturing</a></div>`;
+  const content = `<section class="page-hero page-hero--tall" aria-labelledby="service-title"><img class="page-hero-img" src="${escapeAttr(service.image)}" alt="" fetchpriority="high"><div class="page-hero-inner section-wrap"><nav class="page-hero-crumbs" aria-label="Breadcrumb"><a href="/">Manufacturing</a><span aria-hidden="true">/</span><span>${escapeAttr(service.title)}</span></nav><p class="eyebrow">${escapeAttr(service.label)}</p><h1 id="service-title">${escapeAttr(service.title)}.</h1><p class="page-hero-lead">${escapeAttr(service.summary)}</p><div class="page-hero-actions"><a class="button ft-btn-light" href="/#manufacturing-enquiry">Discuss an Order</a></div>${serviceRail(req.params.serviceSlug)}</div></section><section class="manufacturing-service-intro section-wrap"><p class="eyebrow">About this service</p><p>${escapeAttr(service.description)}</p></section><section class="manufacturing-detail-products section-wrap"><div><p class="eyebrow">MADE FOR YOUR NEEDS</p><h2>Explore the <em>Range.</em></h2><p>Discuss sizes, quantities and a tailored solution with our team.</p></div><ul class="${service.rangeImages ? 'range-image-grid' : ''}">${service.products.map((item, i) => `<li>${service.rangeImages ? `<img src="/images/imported-${escapeAttr(service.rangeImages[i])}.jpg" alt="${escapeAttr(item)}" loading="lazy"><span>${escapeAttr(item)}</span>` : escapeAttr(item)}</li>`).join('')}</ul></section><div class="story-page-cta section-wrap"><p>See All Manufacturing Services.</p><a class="button manufacturing-button" href="/">Back to Manufacturing</a></div>`;
   renderShell(req, res, {
     title: `${service.title} Manufacturing | Nuburn Designs`,
     description: `${service.summary} ${service.products.join(', ')}. Made to order by Nuburn Designs, Zimbabwe.`,
@@ -711,14 +727,14 @@ app.get(['/', '/manufacturing', '/manufacturing.html'], (req, res) => renderPage
 // ---------- SEO: robots, sitemap, web manifest ----------
 
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /checkout', '', `Sitemap: ${siteUrl(req)}/sitemap.xml`, ''].join('\n'));
+  res.type('text/plain').send(['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', '', `Sitemap: ${siteUrl(req)}/sitemap.xml`, ''].join('\n'));
 });
 
 app.get('/sitemap.xml', (req, res) => {
   const base = siteUrl(req);
   const xmlEsc = (v) => String(v).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
   const urls = [
-    { loc: '/', priority: '1.0' }, { loc: '/story', priority: '0.6' },
+    { loc: '/', priority: '1.0' }, { loc: '/story', priority: '0.6' }, { loc: '/privacy', priority: '0.3' }, { loc: '/terms', priority: '0.3' },
     ...Object.keys(MANUFACTURING_SERVICES).map((slug) => ({ loc: `/manufacturing/${slug}`, priority: '0.8' })),
   ];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${xmlEsc(base + u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`);

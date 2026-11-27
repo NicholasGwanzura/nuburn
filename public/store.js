@@ -79,7 +79,8 @@
       <ul class="bag-lines"></ul>
       <div class="bag-foot"><div class="bag-total"><span>Subtotal</span><strong></strong></div><p class="bag-note">Prices shown are final item prices. Delivery and payment are confirmed with you after you send your order.</p><a class="button button-dark bag-checkout" href="/checkout">Review &amp; Order</a></div>
     </aside>`;
-  document.body.appendChild(drawer);
+  // The retail shop is offline: only attach the bag drawer where a page still offers a bag.
+  if (document.querySelector('[data-open-bag]')) document.body.appendChild(drawer);
 
   const renderDrawer = () => {
     const items = readCart();
