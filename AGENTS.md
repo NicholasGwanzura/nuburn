@@ -64,7 +64,7 @@ Money is stored as **integer cents** (`price_cents`). The API returns `priceCent
 - **Colours:** use the CSS variables at the top of `public/styles.css` (`--ink`, `--muted`, `--accent`, `--accent-dark`, `--accent-soft`, `--surface`, `--line`…). Don't hard-code new colours.
 - **Readability floor:** no text below 11px; body copy 15–18px.
 - **Shapes:** restrained 6px buttons and filters, 10–12px image tiles and content cards, thin `--line` dividers.
-- **Header:** transparent over each page's `.page-hero` photo (white logo and links), solid white once scrolled or when the menu or search is open (`is-solid`, set in `store.js`). Admin is reached via "Owner login" in the footer, not the header.
+- **Header:** transparent over each page's `.page-hero` photo (white logo and links), solid white once scrolled or when the menu or search is open (`is-solid`, set in `store.js`). The admin panel has no public link; staff go to `/admin` directly.
 - **Page heroes:** every storefront page opens with `<section class="page-hero">` (stitched frame, dashed eyebrow lead-in, optional `.home-rail` link row at the bottom; service pages list sibling services there) (an `.page-hero-img` photo, a faded ink gradient and white text). Use `--tall` for landing pages and `--compact` for checkout and product.
 - **Breakpoints:** 1080 / 900 / 720px. Check mobile (≈390px) for every change.
 - Admin uses its own `public/admin/admin.css` (same fonts and white theme).

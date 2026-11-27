@@ -1335,3 +1335,8 @@ h1 em,h2 em{font-family:var(--display);font-weight:600}
 /* light buttons: clearer hover, white → brand blue sweep */
 .button-light,.ft-btn-light,.manufacturing-enquiry .manufacturing-button,.site-header:not(.is-solid) .hd-quote{background-image:linear-gradient(var(--accent),var(--accent))}
 .button-light:hover,.ft-btn-light:hover,.manufacturing-enquiry .manufacturing-button:hover,.site-header:not(.is-solid) .hd-quote:hover{color:#fff}
+
+/* hero paragraph: brighter, slightly heavier, with a soft shadow for contrast on photos */
+.page-hero-lead{color:#fff;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.45),0 2px 18px rgba(0,0,0,.45)}
+.page-hero .eyebrow{color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.home-door span,.home-rail a{color:rgba(255,255,255,.94)}
